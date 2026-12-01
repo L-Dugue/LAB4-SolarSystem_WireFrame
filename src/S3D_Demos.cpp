@@ -118,6 +118,7 @@ public:
 	std::vector<Vector3> triangles_verts;
 	std::vector<Vector3> plane_verts;
 	std::vector<int> plane_indices;
+	S3D_Mesh sphere;
 
 	void Load(S3D_Renderer* renderer) final
 	{
@@ -144,6 +145,10 @@ public:
 		plane_indices[4] = 2;
 		plane_indices[5] = 3;
 
+		
+
+		S3D_LoadMeshSphere(&sphere);
+
 	}
 
 	void Update(S3D_Renderer* renderer) final
@@ -151,20 +156,75 @@ public:
 		S3D_ClearColor(renderer, BLACK);
 		//S3D_DrawTriangleWireframes(renderer, triangles_verts[0], triangles_verts[1], triangles_verts[2], RED);
 		
+		
+		Matrix rotationAndScale = MatrixScale(0.25, 0.25, 0.25) * MatrixRotateZ(30.f * DEG2RAD * GetTime()) * MatrixRotateX(100.f * DEG2RAD * GetTime());
 
-		for(size_t i = 0; i <plane_indices.size(); i +=3 )
+		for(size_t i = 0; i < sphere.indices.size(); i +=3 )
 		{
 			// Get correct index from 0 to 2
-			uint16_t index0 = plane_indices[i + 0];
-			uint16_t index1 = plane_indices[i + 1];
-			uint16_t index2 = plane_indices[i + 2];
+			uint16_t index0 = sphere.indices[i + 0];
+			uint16_t index1 = sphere.indices[i + 1];
+			uint16_t index2 = sphere.indices[i + 2];
 
 			// Get the NDCs needed to properly render the shape
-			Vector3 ndc0 = plane_verts[index0];
-			Vector3 ndc1 = plane_verts[index1];
-			Vector3 ndc2 = plane_verts[index2];
+			Vector3 ndc0 = sphere.positions[index0];
+			Vector3 ndc1 = sphere.positions[index1];
+			Vector3 ndc2 = sphere.positions[index2];
+
+			ndc0 *= rotationAndScale;
+			ndc1 *= rotationAndScale;
+			ndc2 *= rotationAndScale;
 
 			S3D_DrawTriangleWireframes(renderer, ndc0, ndc1, ndc2, RED);
 		}
+
+		
+	}
+};
+
+
+class Demo5 : public Demo
+{
+public:
+	S3D_Mesh sphere;
+	S3D_Camera camera;
+
+	void Load(S3D_Renderer* renderer) final
+	{
+		S3D_LoadMeshSphere(&sphere);
+		S3D_CameraLookAt(&camera, { 75., 60., 45.f }, Vector3Zeros, Vector3UnitY);
+		S3D_CameraPerspective(&camera, 120.f, renderer->width / (float)renderer->height, 0.01f, 1000.f); // Setting the projection one time.
+	}
+
+	void Update(S3D_Renderer* renderer) final
+	{
+		S3D_ClearColor(renderer, BLACK);
+		S3D_CameraUpdate(&camera, 50.f, 50.f); // Allows us to move the Camera around the world.
+
+		Matrix projection = S3D_CameraProjMatrix(camera);
+		Matrix view = S3D_CameraViewMatrix(camera);
+		float time = GetTime();
+
+		// Code for the Sun
+		{
+			float sun_radius = 5.f;
+			Matrix world = MatrixScale(sun_radius, sun_radius, sun_radius);
+			Matrix mvp = world * view * projection;
+			S3D_DrawMeshWireframes(renderer, sphere, mvp, ORANGE);
+		}
+
+		// Suspected code for Mercury
+		{
+			float mercury_radius = 0.5f;
+			float mercury_speed = 1.f / 117.f;
+			float mercury_orbitSpeed = 1.f / .5f;
+			Vector3 translation = Vector3UnitX * 10.f;
+
+			Matrix world = MatrixScale(mercury_radius, mercury_radius, mercury_radius) * MatrixRotateZ(mercury_speed * time) * MatrixTranslate(translation.x, translation.y, translation.z) * MatrixRotateY(mercury_orbitSpeed * time);
+			Matrix mvp = world * view * projection;
+			S3D_DrawMeshWireframes(renderer, sphere, mvp, RED);
+		}
+
+
 	}
 };

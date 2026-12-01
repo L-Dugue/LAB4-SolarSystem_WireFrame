@@ -15,7 +15,29 @@ void S3D_DrawTriangleWireframes(S3D_Renderer* renderer, Vector3 ndc0, Vector3 nd
 
 void S3D_DrawMeshWireframes(S3D_Renderer* renderer, const S3D_Mesh& mesh, Matrix mvp, Color color)
 {
-	
+	for (size_t i = 0; i < mesh.indices.size(); i += 3)
+	{
+		// Get correct index from 0 to 2
+		uint16_t index0 = mesh.indices[i + 0];
+		uint16_t index1 = mesh.indices[i + 1];
+		uint16_t index2 = mesh.indices[i + 2];
+
+		// Get the NDCs needed to properly render the shape
+		Vector3 ndc0 = mesh.positions[index0];
+		Vector3 ndc1 = mesh.positions[index1];
+		Vector3 ndc2 = mesh.positions[index2];
+
+
+		ndc0 = MatrixPerspectiveDivide(ndc0, mvp);
+		ndc1 = MatrixPerspectiveDivide(ndc1, mvp);
+		ndc2 = MatrixPerspectiveDivide(ndc2, mvp);
+
+		ndc0 *= mvp;
+		ndc1 *= mvp;
+		ndc2 *= mvp;
+
+		S3D_DrawTriangleWireframes(renderer, ndc0, ndc1, ndc2, color);
+	}
 }
 
 void S3D_DrawMeshWireframesColor(S3D_Renderer* renderer, const S3D_Mesh& mesh, Matrix mvp, const std::vector<Color>& colors)

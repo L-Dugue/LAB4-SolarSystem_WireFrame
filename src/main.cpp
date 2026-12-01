@@ -6,6 +6,7 @@ enum DemoType
 	DEMO_02_CIRCLE,
 	DEMO_03_SCREEN_SPACE,
 	DEMO_04_WIREFRAME,
+	DEMO_05_MVP,
 	DEMO_TYPE_COUNT
 };
 
@@ -74,6 +75,7 @@ void AppInit(App* app)
 		demos[DEMO_02_CIRCLE] = new Demo2;
 		demos[DEMO_03_SCREEN_SPACE] = new Demo3;
 		demos[DEMO_04_WIREFRAME] = new Demo4;
+		demos[DEMO_05_MVP] = new Demo5;
 	}
 
 	app->demo_index = DEMO_04_WIREFRAME;
@@ -140,7 +142,8 @@ const char* GetDemoNames()
 		"01: Screen-Space Gradient;"
 		"02: NDC Circle;"
 		"03: Screen-Space;"
-		"04: Wireframe";
+		"04: Wireframe;"
+		"05: MVP";
 	
 	return demo_names;
 }

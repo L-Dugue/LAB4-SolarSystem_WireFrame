@@ -27,7 +27,7 @@ void S3D_DrawLineY(S3D_Renderer* renderer, int col, int y0, int y1, Color color)
 	bounds.max.y = y1;
 	bounds.min.x = col;
 	bounds.max.x = col;
-	assert(S3D_CheckScreenContainsRec(renderer, bounds));
+	if (!S3D_CheckScreenContainsRec(renderer, bounds)) { return; };
 
 	// for y in y0 to y1:
 	//		set pixel at col, y
@@ -47,7 +47,7 @@ void S3D_DrawLine(S3D_Renderer* renderer, int x0, int y0, int x1, int y1, Color 
 	bounds.min.y = y0 < y1 ? y0 : y1;
 	bounds.max.x = bounds.min.x + abs(dx);
 	bounds.max.y = bounds.min.y + abs(dy);
-	assert(S3D_CheckScreenContainsRec(renderer, bounds));
+	if (!S3D_CheckScreenContainsRec(renderer, bounds)) { return;  }
 
 
 	// Define the steps
@@ -78,7 +78,7 @@ void S3D_DrawLine(S3D_Renderer* renderer, int x0, int y0, int x1, int y1, Color 
 	{
 		x += x_step;
 		y += y_step;
-		S3D_SetPixelColor(renderer->color_buffer, x, y, color1);
+		S3D_SetPixelColor(renderer->color_buffer, x, y, color0);
 	}
 
 }
