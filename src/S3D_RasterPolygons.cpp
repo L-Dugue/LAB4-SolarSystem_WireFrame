@@ -32,10 +32,6 @@ void S3D_DrawMeshWireframes(S3D_Renderer* renderer, const S3D_Mesh& mesh, Matrix
 		ndc1 = MatrixPerspectiveDivide(ndc1, mvp);
 		ndc2 = MatrixPerspectiveDivide(ndc2, mvp);
 
-		ndc0 *= mvp;
-		ndc1 *= mvp;
-		ndc2 *= mvp;
-
 		S3D_DrawTriangleWireframes(renderer, ndc0, ndc1, ndc2, color);
 	}
 }

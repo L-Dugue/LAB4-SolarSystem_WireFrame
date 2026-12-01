@@ -40,6 +40,7 @@ void S3D_CameraLookAt(S3D_Camera* camera, Vector3 eye, Vector3 target, Vector3 u
 void S3D_CameraPerspective(S3D_Camera* camera, double fov_degrees, double aspect, double near, double far)
 {
 	// Fix here
+	camera->proj = CAMERA_PERSPECTIVE;
 	camera->near = near;
 	camera->far = far;
 	camera->persp.fov = fov_degrees;

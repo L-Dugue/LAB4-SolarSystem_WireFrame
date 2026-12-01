@@ -186,14 +186,30 @@ public:
 class Demo5 : public Demo
 {
 public:
-	S3D_Mesh sphere;
+	S3D_Mesh planet;
 	S3D_Camera camera;
+
 
 	void Load(S3D_Renderer* renderer) final
 	{
-		S3D_LoadMeshSphere(&sphere);
+		S3D_LoadMeshSphere(&planet);
 		S3D_CameraLookAt(&camera, { 75., 60., 45.f }, Vector3Zeros, Vector3UnitY);
-		S3D_CameraPerspective(&camera, 120.f, renderer->width / (float)renderer->height, 0.01f, 1000.f); // Setting the projection one time.
+		S3D_CameraPerspective(&camera, 90.f, renderer->width / (float)renderer->height, 0.01f, 1000.f); // Setting the projection one time.
+	}
+
+	void CreatePlanet(S3D_Renderer* renderer,float planet_radius, float planet_rotationSpeed, float planet_orbitSpeed, Vector3 planet_translation, Color planet_color, Matrix view, Matrix projection)
+	{
+
+		float time = GetTime();
+
+		Matrix scale = MatrixScale(planet_radius, planet_radius, planet_radius);
+		Matrix self_rotation = MatrixRotateZ(planet_rotationSpeed * time);
+		Matrix translation = MatrixTranslate(planet_translation.x, planet_translation.y, planet_translation.z);
+		Matrix orbit_rotation = MatrixRotateY(planet_orbitSpeed * time);
+
+		Matrix model = scale * self_rotation * translation * orbit_rotation;
+		Matrix mvp = model * view * projection;
+		S3D_DrawMeshWireframes(renderer, planet, mvp, planet_color);
 	}
 
 	void Update(S3D_Renderer* renderer) final
@@ -203,27 +219,24 @@ public:
 
 		Matrix projection = S3D_CameraProjMatrix(camera);
 		Matrix view = S3D_CameraViewMatrix(camera);
-		float time = GetTime();
 
-		// Code for the Sun
-		{
-			float sun_radius = 5.f;
-			Matrix world = MatrixScale(sun_radius, sun_radius, sun_radius);
-			Matrix mvp = world * view * projection;
-			S3D_DrawMeshWireframes(renderer, sphere, mvp, ORANGE);
-		}
+		CreatePlanet(renderer, 5, (1.f / 48.f), 0, Vector3Zeros, ORANGE, view, projection); // The Sun
 
-		// Suspected code for Mercury
-		{
-			float mercury_radius = 0.5f;
-			float mercury_speed = 1.f / 117.f;
-			float mercury_orbitSpeed = 1.f / .5f;
-			Vector3 translation = Vector3UnitX * 10.f;
+		CreatePlanet(renderer, 0.5, (1.f / 117.f), (1.f / 0.5f), Vector3UnitX * 10.0f, RED, view, projection); // Mercury
 
-			Matrix world = MatrixScale(mercury_radius, mercury_radius, mercury_radius) * MatrixRotateZ(mercury_speed * time) * MatrixTranslate(translation.x, translation.y, translation.z) * MatrixRotateY(mercury_orbitSpeed * time);
-			Matrix mvp = world * view * projection;
-			S3D_DrawMeshWireframes(renderer, sphere, mvp, RED);
-		}
+		CreatePlanet(renderer, 1, (1.f / 486.f), (1.f / 0.8f), Vector3UnitX * 20.0f, YELLOW, view, projection); // Venus
+
+		CreatePlanet(renderer, 2, (1.f / 2.f), 1.f, Vector3UnitX * 30.0f, GREEN, view, projection); // Earth
+
+		CreatePlanet(renderer, 1.5, (1.f / 2.2f), (1.f / 2.f), Vector3UnitX * 40.0f, BURGUNDY, view, projection); // Mars
+
+		CreatePlanet(renderer, 4, (1.f / 0.8f), (1.f / 11.f), Vector3UnitX * 50.0f, YELLOW, view, projection); // Jupiter
+
+		CreatePlanet(renderer, 3, 1.f, (1.f / 29.f), Vector3UnitX * 60.0f, ORANGE, view, projection); // Saturn
+
+		CreatePlanet(renderer, 3.5, (1.f / 1.6f), (1.f / 84.f), Vector3UnitX * 70.0f, PURPLE, view, projection); // Uranus
+
+		CreatePlanet(renderer, 5, (1.f / 48.f), (1.f / 164.f), Vector3UnitX * 80.0f, BLUE, view, projection); // Neptune
 
 
 	}
